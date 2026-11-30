@@ -2053,6 +2053,25 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      claim_correction_verification: {
+        Args: {
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          canonical_path: string
+          expected_sha256: string
+          expected_size_bytes: number
+          operation_id: string
+          submission_id: string
+          temporary_path: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
       claim_ingestion_job: {
         Args: never
         Returns: {
@@ -2199,6 +2218,22 @@ export type Database = {
           p_reported_findings_count: number
         }
         Returns: undefined
+      }
+      finish_correction_verification: {
+        Args: {
+          p_operation_id: string
+          p_result: Database["public"]["Enums"]["upload_state"]
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          round_coverage_revision: number
+          submission_id: string
+          submission_state: Database["public"]["Enums"]["correction_submission_state"]
+          version_id: string
+          version_upload_state: Database["public"]["Enums"]["upload_state"]
+        }[]
       }
       finish_processing: {
         Args: { p_chunks: Json; p_operation_id: string; p_version_id: string }
@@ -2462,6 +2497,24 @@ export type Database = {
           canonical_mime_type: string
           document_id: string
           storage_path: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
+      resume_correction_upload: {
+        Args: {
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          canonical_path: string
+          expected_sha256: string
+          expected_size_bytes: number
+          submission_id: string
+          temporary_path: string
           upload_state: Database["public"]["Enums"]["upload_state"]
           version_id: string
         }[]
