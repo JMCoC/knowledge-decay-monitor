@@ -2408,6 +2408,31 @@ export type Database = {
               lease_expires_at: string
             }[]
           }
+      reserve_correction_upload: {
+        Args: {
+          p_base_version_id: string
+          p_document_id: string
+          p_expected_revisions: number[]
+          p_expected_sha256: string
+          p_extension: string
+          p_finding_ids: string[]
+          p_idempotency_key: string
+          p_request_fingerprint: string
+          p_round_id: string
+          p_size_bytes: number
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          expires_at: string
+          storage_path: string
+          submission_id: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
       reserve_document: {
         Args: {
           p_category: Database["public"]["Enums"]["document_category"]

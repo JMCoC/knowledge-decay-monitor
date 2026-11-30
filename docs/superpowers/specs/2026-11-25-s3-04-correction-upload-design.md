@@ -407,6 +407,8 @@ public.expire_stale_correction_reservations(
 
 **Errores:** `22023` si `p_limit` fuera de rango; el resto se devuelve como `outcome`.
 
+**Nota sobre `reserve_correction_upload`:** cuando detecta una submission `reserved` vencida, devuelve `23505` sin modificar el estado en la misma transacción (`RAISE` hace rollback de la subtransacción). El estado `expired` se materializa en la siguiente pasada del sweep (`expire_stale_correction_reservations`). El cliente debe reintentar con una nueva `idempotency_key`.
+
 ---
 
 ## 5. Policy Storage para Member

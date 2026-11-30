@@ -428,7 +428,7 @@ select throws_ok(
 
 -- 12. The finding must remain confirmed or update_planned.
 update public.findings f
-set status = 'pending_review'
+set status = 'resolved'
 from s3_04_ctx c
 where f.id = c.finding_a_id and c.case_name = 'finding_status';
 
