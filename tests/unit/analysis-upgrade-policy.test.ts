@@ -107,6 +107,7 @@ const s304Names = [
   "20261126120000_s3_04_correction_upload.sql",
   "20261127120000_s3_04_reserve_correction_upload.sql",
   "20261128120000_s3_04_correction_verification.sql",
+  "20261129120000_s3_04_correction_upload_storage.sql",
 ];
 
 describe("analysis migration upgrade stages", () => {
