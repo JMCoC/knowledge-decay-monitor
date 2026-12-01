@@ -664,6 +664,27 @@ correction_upload_insert_allowed(name)`. El helper
 pertenece a un attempt con `workflow_kind='correction_submission'`; en
 otro caso devuelve true para no romper S1.
 
+### Known limitation — Invalidación por reasignación directa (S3-02)
+
+La invalidación de `correction_submissions` al reasignar un
+`correction_round_items` ocurre en la RPC `review_assign_finding` de S3-02,
+no en un trigger. Si se reasigna directamente por SQL
+(`UPDATE correction_round_items SET assignee_id = ...`), la submission
+queda `state='reserved'` en lugar de `invalidated`.
+
+S3-04 tiene defensa en profundidad: `finish_correction_verification`
+rechaza la confirmación con 23514 si el item fue reasignado. Pero el
+estado de la submission queda inconsistente hasta que el sweep (T1) o
+`resume_correction_upload` lo limpien.
+
+En flujo normal (Member → RPC), la reasignación siempre pasa por
+`review_assign_finding`, que invalida correctamente. El gap solo se
+materializa con operaciones administrativas directas, no expuestas al
+usuario.
+
+Decisión: no fixear en S3-04. Documentar como known issue para S3-02
+(futuro: trigger de invalidación en vez de lógica en RPC).
+
 ---
 
 ## 10. Out of scope explícito
