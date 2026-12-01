@@ -642,6 +642,28 @@ Las migraciones son aditivas y posteriores a S3-05 (`20261121130000_s3_05_correc
 | R14 | Fallo parcial entre promoción Storage y confirmación DB. | `finish` atómico + replay reconciliador; tests de respuesta perdida. | T3, T6, T8 |
 | R15 | La nueva suite de integración no corre por no estar en la allowlist (`scripts/review-integration-policy.mjs:1-5`). | Añadir suite y actualizar `tests/unit/review-integration-policy.test.ts`. | T8, T9 |
 
+### Interacción de policies RLS en tablas compartidas
+
+Al añadir una policy RLS PERMISSIVE nueva a una tabla con policies
+PERMISSIVE existentes, hay que verificar si la nueva autoriza casos que
+la existente también permite y que queremos excluir. Las policies
+PERMISSIVE se combinan con OR; para excluir un caso que otra política
+permite, se necesita una policy RESTRICTIVE que AND-ee con las
+permisivas.
+
+Caso S3-04: la policy S1 `document_upload_attempt_insert` autoriza a
+Admin/QA en cualquier attempt con `current_upload_attempt_allowed`, sin
+distinguir `workflow_kind`. Sin una restrictiva, Admin/QA podría subir al
+attempt de un Member en corrección, rompiendo la trazabilidad
+(submission.submitter_id=Member, bytes=Admin/QA).
+
+Solución implementada: `document_correction_upload_restrict` (RESTRICTIVE,
+INSERT) con condición `bucket_id <> 'documents' OR
+correction_upload_insert_allowed(name)`. El helper
+`correction_upload_insert_allowed` delega al helper T4 solo si el path
+pertenece a un attempt con `workflow_kind='correction_submission'`; en
+otro caso devuelve true para no romper S1.
+
 ---
 
 ## 10. Out of scope explícito
@@ -671,6 +693,10 @@ Las migraciones son aditivas y posteriores a S3-05 (`20261121130000_s3_05_correc
 - No se añadieron columnas a `correction_submissions`/`document_versions`.
 - Las RPCs S3-04 no son ejecutables por `anon`/`authenticated`; sí por `service_role`.
 - `expire_stale_correction_reservations` no es ejecutable por `authenticated`.
+
+**Storage**
+
+- Interacción S1/S3-04 en policies RLS: Admin/QA no puede INSERT en attempt de corrección (test #12); Admin/QA sí puede INSERT en attempt S1 (test #14).
 
 **Autorización y tenant**
 
