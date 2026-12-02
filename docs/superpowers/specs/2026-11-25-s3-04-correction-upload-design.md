@@ -346,6 +346,29 @@ public.finish_correction_verification(
 5. No actualizar `version_status`, `processing_status`, `active_version_id`, findings ni créditos.
 6. No encolar jobs.
 
+### Semántica post-finish: S3-04 vs S3-05
+
+`finish_correction_verification(confirmed)` deja la versión en:
+
+- `upload_state = 'confirmed'`
+- `processing_status = 'uploaded'` ← **NO** `'ready'`
+- `version_status = NULL` ← **NO** `'pending_approval'`
+- `chunks = 0` ← **NO** se procesan aquí
+- `analysis_status = 'pending_reanalysis'` (default)
+
+El preprocessing (parse, chunk, embed) y la transición a `ready` +
+`pending_approval` son responsabilidad de S3-05, que solo se dispara
+cuando S3-06 crea la candidata final (`correction_candidates`) y la
+ronda pasa a `candidate_processing`.
+
+Esta separación es intencional:
+
+- S3-04 verifica bytes y confirma la submission (DB + Storage).
+- S3-05 procesa el contenido (chunks + embeddings) cuando hay
+  candidata seleccionada por Admin/QA.
+- Un fallo en S3-05 (processing) no invalida la submission ya
+  confirmada; se maneja como `processing_failed` con retry.
+
 **Idempotencia:** si la versión ya está `confirmed` y la submission ya está `confirmed`, devolver el snapshot sin duplicar auditoría/cobertura. Si la versión está `confirmed` pero la submission sigue `reserved` (fallo parcial histórico), reconciliar en la misma transacción: completar submission/cobertura/auditoría una vez.
 
 **Errores:** `42501`, `P0002`, `40001` (lease obsoleto), `23514` (assignment/revisión/candidata viva -> CONFLICT).
@@ -502,7 +525,11 @@ Member UI          Server action            PostgreSQL                  Storage
    |<-- confirmed ------|                       |                          |
 ```
 
-No hay job durable: la versión queda `uploaded`/`version_status NULL`.
+No hay job durable: la versión queda `upload_state='confirmed'`,
+`processing_status='uploaded'`, `version_status NULL`,
+`analysis_status='pending_reanalysis'` y `chunks=0`. El preprocessing y
+la transición a `ready`/`pending_approval` pertenecen a S3-05 y solo se
+disparan desde la candidata final de S3-06 (ver §4.3).
 
 ### 6.2 Admin/QA: consolidado (frontera S3-04/S3-06)
 

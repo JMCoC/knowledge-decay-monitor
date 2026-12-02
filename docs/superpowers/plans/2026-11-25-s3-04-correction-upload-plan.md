@@ -510,6 +510,7 @@ Antes de T1, verificar (no asumir):
 
 **Incluye:**
 
+- Semántica post-finish S3-04: `upload_state='confirmed'`, `processing_status='uploaded'`, `version_status NULL`, `chunks=0`, `analysis_status='pending_reanalysis'`; el preprocessing (`ready`/`pending_approval`) pertenece a S3-05 (spec §4.3/§6.1).
 - Formatos PDF/DOCX/Markdown válidos; contenido falso/hash/firma/MIME inválidos; 10 MiB y exceso.
 - Auth/Storage reales: Member A/B, Admin, tenant distinto, path ajeno, intento confirmado/retirado, listado/firma denegados.
 - Respuesta perdida/doble clic: misma submission, sin `vN+1`.
