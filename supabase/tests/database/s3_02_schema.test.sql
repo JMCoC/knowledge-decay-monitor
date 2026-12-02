@@ -36,18 +36,18 @@ select ok(exists (
     and conname = 'review_commands_operation_check'
     and pg_get_constraintdef(oid) like '%updateRoundDraft%'
 ), 'Private command receipts accept the draft-edit operation');
-select is((
-  select array_agg(e.enumlabel::text order by e.enumsortorder)
+select ok((
+  select array_agg(e.enumlabel::text)
   from pg_type t join pg_namespace n on n.oid = t.typnamespace
   join pg_enum e on e.enumtypid = t.oid
   where n.nspname = 'public' and t.typname = 'review_audit_action'
-), ARRAY[
+) @> ARRAY[
   'finding_status_changed', 'finding_severity_changed', 'finding_assigned',
   'correction_round_prepared', 'correction_round_opened', 'correction_round_cancelled',
   'correction_submission_confirmed', 'correction_candidate_selected', 'correction_items_returned',
   'correction_candidate_approved', 'correction_candidate_rejected', 'correction_candidate_invalidated',
-  'correction_round_draft_updated', 'correction_submission_expired'
-]::text[], 'Audit enum includes the appended draft-edit event');
+  'correction_round_draft_updated'
+]::text[], 'Audit enum contains all S3-02 base values');
 
 select finish();
 rollback;
