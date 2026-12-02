@@ -313,7 +313,9 @@ Registrar qué se ejecutó y qué no. Estado Done, build, mocks o evidencia hist
 
 ### S3-04 — Carga segura e idempotente de versiones corregidas sobre documentos asignados
 
-**Linear:** [SAA-28](https://linear.app/saasprojectkdm/issue/SAA-28/carga-segura-e-idempotente-de-versiones-corregidas-sobre-documentos) · **Estado al 2026-11-13:** Todo
+**Linear:** [SAA-28](https://linear.app/saasprojectkdm/issue/SAA-28/carga-segura-e-idempotente-de-versiones-corregidas-sobre-documentos) · **Estado al 2026-12-01:** In Review
+
+**Implementación 2026-12-01:** S3-04 implementado en la rama `feat/s3-04_correction_upload` (8 commits: `86952b1`...`44bdcd8`). Incluye 5 migraciones SQL (T1a, T1b, T2, T3, T4) + tests pgTAP, unitarios y de integración Storage end-to-end. Evidencia: [acta de verificación](../testing/2026-12-01-s3-04-correction-upload-verification.md).
 
 **Código del planning:** S3-04
 

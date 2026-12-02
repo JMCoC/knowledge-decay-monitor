@@ -2053,6 +2053,25 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      claim_correction_verification: {
+        Args: {
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          canonical_path: string
+          expected_sha256: string
+          expected_size_bytes: number
+          operation_id: string
+          submission_id: string
+          temporary_path: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
       claim_ingestion_job: {
         Args: never
         Returns: {
@@ -2168,6 +2187,13 @@ export type Database = {
         }
         Returns: string
       }
+      expire_stale_correction_reservations: {
+        Args: { p_limit?: number }
+        Returns: {
+          outcome: string
+          submission_id: string
+        }[]
+      }
       fail_analysis: {
         Args: {
           p_analysis_id: string
@@ -2192,6 +2218,22 @@ export type Database = {
           p_reported_findings_count: number
         }
         Returns: undefined
+      }
+      finish_correction_verification: {
+        Args: {
+          p_operation_id: string
+          p_result: Database["public"]["Enums"]["upload_state"]
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          round_coverage_revision: number
+          submission_id: string
+          submission_state: Database["public"]["Enums"]["correction_submission_state"]
+          version_id: string
+          version_upload_state: Database["public"]["Enums"]["upload_state"]
+        }[]
       }
       finish_processing: {
         Args: { p_chunks: Json; p_operation_id: string; p_version_id: string }
@@ -2401,6 +2443,31 @@ export type Database = {
               lease_expires_at: string
             }[]
           }
+      reserve_correction_upload: {
+        Args: {
+          p_base_version_id: string
+          p_document_id: string
+          p_expected_revisions: number[]
+          p_expected_sha256: string
+          p_extension: string
+          p_finding_ids: string[]
+          p_idempotency_key: string
+          p_request_fingerprint: string
+          p_round_id: string
+          p_size_bytes: number
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          expires_at: string
+          storage_path: string
+          submission_id: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
       reserve_document: {
         Args: {
           p_category: Database["public"]["Enums"]["document_category"]
@@ -2430,6 +2497,24 @@ export type Database = {
           canonical_mime_type: string
           document_id: string
           storage_path: string
+          upload_state: Database["public"]["Enums"]["upload_state"]
+          version_id: string
+        }[]
+      }
+      resume_correction_upload: {
+        Args: {
+          p_submission_id: string
+          p_user_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          attempt_id: string
+          canonical_mime_type: string
+          canonical_path: string
+          expected_sha256: string
+          expected_size_bytes: number
+          submission_id: string
+          temporary_path: string
           upload_state: Database["public"]["Enums"]["upload_state"]
           version_id: string
         }[]
@@ -2660,6 +2745,7 @@ export type Database = {
         | "correction_candidate_rejected"
         | "correction_candidate_invalidated"
         | "correction_round_draft_updated"
+        | "correction_submission_expired"
       review_audit_entity_type:
         | "finding"
         | "correction_round"
@@ -2890,6 +2976,7 @@ export const Constants = {
         "correction_candidate_rejected",
         "correction_candidate_invalidated",
         "correction_round_draft_updated",
+        "correction_submission_expired",
       ],
       review_audit_entity_type: [
         "finding",
